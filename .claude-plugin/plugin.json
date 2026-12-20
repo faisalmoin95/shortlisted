@@ -1,0 +1,13 @@
+{
+  "name": "shortlisted",
+  "version": "0.2.0",
+  "description": "Standalone daily AI job-search agent: tailored CV per job, applies portal by portal, reaches the poster, networks within safe limits, posts on LinkedIn, reports.",
+  "author": { "name": "Mohammed Faisal Main Bhuyan" },
+  "license": "MIT",
+  "skills": [
+    "./skills/shortlisted-setup",
+    "./skills/shortlisted-daily",
+    "./skills/shortlisted-network",
+    "./skills/shortlisted-posts"
+  ]
+}
