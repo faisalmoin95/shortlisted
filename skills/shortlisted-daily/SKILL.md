@@ -1,44 +1,44 @@
 ---
 name: shortlisted-daily
-description: Daily job-application run on top of career-ops. Trigger on "run shortlisted", "run career-ops", or /shortlisted-daily. Works portal by portal (scan, score, tailor a one-page CV per job, Easy Apply, queue company-site roles, LinkedIn invites and follow-ups, inbox check, drafted replies), then submits the external queue, then reports.
+description: Shortlisted daily job-application run. Trigger on "run shortlisted" or /shortlisted-daily. Works portal by portal (scan, score, tailor a one-page CV per job, Easy Apply, queue company-site roles, LinkedIn invites and follow-ups, inbox check, drafted replies), then submits the external queue, then reports.
 ---
 
 # Shortlisted daily run
 
-This skill is thin on purpose. The rules and the state live in the user's career-ops folder, so they can change without re-saving the skill. Always read them; never run from memory.
+This skill is thin on purpose. The rules and the state live in the user's Shortlisted folder, so they can change without re-saving the skill. Always read them; never run from memory.
 
 The user's trigger phrase is their go-ahead for the submissions this run makes, inside the limits in `config/shortlisted.yml`. It is not a go-ahead for anything those limits exclude.
 
 ## 0. Preflight (stop and tell the user if any line fails)
-1. The career-ops folder is reachable (connected folder in the Claude desktop app, or the working directory in Claude Code).
-2. `config/shortlisted.yml`, `cv.md`, `config/profile.yml` and `config/cv-bullets.json` exist and `config/shortlisted.yml` has `setup_complete: true`. If not, stop and run the **shortlisted-setup** skill first.
+1. The Shortlisted folder is reachable (connected folder in the Claude desktop app, or the working directory in Claude Code).
+2. `config/shortlisted.yml`, `cv.md` and `config/cv-bullets.json` exist and `config/shortlisted.yml` has `setup_complete: true`. If not, stop and run the **shortlisted-setup** skill first.
 3. A browser the agent can drive is connected (Claude in Chrome is best, because it uses the user's own sign-ins). Open one tab per portal only when you reach it.
-4. CV rendering works: `bash data/tools/bootstrap-render.sh` (only needed in a fresh Linux VM) and `python3 data/tools/tailor.py --selftest`.
+4. CV rendering works: `bash tools/bootstrap-render.sh` (only needed in a fresh Linux VM) and `python3 tools/cvkit.py selftest`.
 5. Check today's date in the user's time zone (`run.timezone`). If it is the configured research day (`run.research_day`), run step 1b before the portals.
 
 ## 1. Load the rules
-Read, in this order: `data/shortlisted/RUNBOOK.md`, `data/shortlisted/house-rules.md` (the user's own rules; they win over the RUNBOOK where they differ), `config/shortlisted.yml`, `cv.md`, `modes/_profile.md`, `data/shortlisted/WRITING.md`, `data/shortlisted/OUTREACH.md`, then the state files: `data/seen-jobs.tsv`, `data/applications.md`, `data/external-queue.md`, `data/external-sites.tsv`, `data/outreach-log.tsv`, `data/invite-ledger.tsv`.
-For each portal you reach, read its file in `data/shortlisted/portals/` before touching it.
+Read, in this order: `playbook/RUNBOOK.md`, `data/house-rules.md` (the user's own rules; they win over the RUNBOOK where they differ), `config/shortlisted.yml`, `cv.md`, `playbook/SCORING.md`, `data/WRITING.md`, `data/OUTREACH.md`, then the state files: `data/seen-jobs.tsv`, `data/applications.md`, `data/external-queue.md`, `data/external-sites.tsv`, `data/outreach-log.tsv`, `data/invite-ledger.tsv`.
+For each portal you reach, read its file in `playbook/portals/` before touching it.
 
-Every message, note, comment or cover letter you write follows `data/shortlisted/WRITING.md`. If the user has a writing-style skill installed, use it too.
+Every message, note, comment or cover letter you write follows `data/WRITING.md`. If the user has a writing-style skill installed, use it too.
 
 ## 1a. Run order: one portal at a time, end to end
-Portals run in the order listed under `portals:` in `config/shortlisted.yml` (only the ones with `enabled: true`; LinkedIn and Indeed by default, plus any sites the user added). If the user says "add a portal: <site>" during a run, follow the steps in `data/shortlisted/portals/README.md`, then include it from the next run. Finish all five steps on a portal before moving on:
-1. **Easy applies.** Run every search in `search.queries` with the location filters in `search.locations`. Skip anything already in `seen-jobs.tsv` (portal + id) or in `applications.md` (employer + title). Read the full job post, score it (career-ops evaluation, 1 to 5), apply the skip rules, and apply at `thresholds.apply_score` or above. Build a tailored CV for every application (section 2). Answer screeners only from `cv.md` and `answers:` in `config/shortlisted.yml`; a question they don't cover goes to the user, never a guess. Checkpoint after every application or skip (section 4).
+Portals run in the order listed under `portals:` in `config/shortlisted.yml` (only the ones with `enabled: true`; LinkedIn and Indeed by default, plus any sites the user added). If the user says "add a portal: <site>" during a run, follow the steps in `playbook/portals/README.md`, then include it from the next run. Finish all five steps on a portal before moving on:
+1. **Easy applies.** Run every search in `search.queries` with the location filters in `search.locations`. Skip anything already in `seen-jobs.tsv` (portal + id) or in `applications.md` (employer + title). Read the full job post, score it with `playbook/SCORING.md` (1 to 5), apply the skip rules, and apply at `thresholds.apply_score` or above. Build a tailored CV for every application (section 2). Answer screeners only from `cv.md` and `answers:` in `config/shortlisted.yml`; a question they don't cover goes to the user, never a guess. Checkpoint after every application or skip (section 4).
 2. **Company-site roles.** Anything that sends you to an employer site goes to `data/external-queue.md` with its CV already built. Do not submit yet. Log the domain in `data/external-sites.tsv`.
-3. **Outreach for that portal's applications** (LinkedIn only): day-0 invites, follow-ups for people who accepted, nudges that are due. Rules in RUNBOOK section 6 and the shared caps in `data/shortlisted/NETWORKING.md` section 2.
+3. **Outreach for that portal's applications** (LinkedIn only): day-0 invites, follow-ups for people who accepted, nudges that are due. Rules in RUNBOOK section 6 and the shared caps in `playbook/NETWORKING.md` section 2.
 4. **Inbox.** Open the portal's messages. Log every recruiter or poster message. Draft replies into `data/inbox-drafts.md`.
 5. **Send what is approved.** Send only replies the user approved by number. Anything about interview times, salary, documents, phone numbers or anything off-script stays a draft and goes to the top of the report.
 
 If a job post lists an email address for applications and `outreach.email_apply_when_post_gives_email` is true, do the Easy Apply and also email the same CV (RUNBOOK section 7).
 
 ## 1b. Research day only
-Research what currently works for recruiter outreach, CV and ATS practice, and interviews in the user's field and country (8 or more sources). Compare acceptance and reply rates by note style in `outreach-log.tsv`. Write dated findings with sources into `data/shortlisted/OUTREACH.md`. Change templates or rules only where the evidence supports it, and say what changed in the report. On the first research day of each month, audit `cv.md` and the bullets in `config/cv-bullets.json` for one-page, action-plus-result, consistent dates; propose edits, and apply only edits that rephrase existing facts.
+Research what currently works for recruiter outreach, CV and ATS practice, and interviews in the user's field and country (8 or more sources). Compare acceptance and reply rates by note style in `outreach-log.tsv`. Write dated findings with sources into `data/OUTREACH.md`. Change templates or rules only where the evidence supports it, and say what changed in the report. On the first research day of each month, audit `cv.md` and the bullets in `config/cv-bullets.json` for one-page, action-plus-result, consistent dates; propose edits, and apply only edits that rephrase existing facts.
 
 ## 2. Tailored CV for every application
-1. Add the job to `data/shortlisted/cv-jobs.json` under a new slug: title (the post's own title wording, only if the user's real level supports it), 2 to 3 line summary, core competencies, which bullet keys to use per role, skills, and the post's keywords.
-2. `python3 data/tools/tailor.py <slug>` and read the output. Targets come from `cv_rules:` in the config (defaults: ATS 95+, each keyword used at most 3 times, page fill 92 to 99 percent, no banned phrases, fact guards OK).
-3. `python3 data/tools/tailor.py --render <slug> "<Company> - <Role>"`. It renders one A4 page into `output/Pending/<Company> - <Role>/`, strips tool fingerprints from the PDF metadata, and checks the bottom gap and links. Fix and re-render until every check passes.
+1. Add the job to `data/cv-jobs.json` under a new slug: title (the post's own title wording, only if the user's real level supports it), 2 to 3 line summary, core competencies, which bullet keys to use per role, skills, and the post's keywords.
+2. `python3 tools/cvkit.py build <slug>` and read the output. It checks: every number, employer and school against `cv.md` (fact check), ATS readiness and keyword coverage, keyword overuse (`cv_rules.keyword_cap`), banned phrases, page fill and smallest font. Rewrite bullets or pick different ones until it says PASS.
+3. `python3 tools/cvkit.py render <slug> "<Company> - <Role>"`. It renders one page into `output/Pending/<Company> - <Role>/`, replaces the PDF metadata with the user's name only, and confirms one page and no tool fingerprints. Cover letter, only when required: write `output/letter-<slug>.json` and run `python3 tools/cvkit.py letter output/letter-<slug>.json`.
 4. Only facts from `cv.md` and `config/cv-bullets.json`. Never add a degree, title, employer, number or skill the user has not stated. If the post needs something they don't have, score it down or skip; never cover the gap with wording.
 
 ## 3. Phase B: the external queue (after all portals)
