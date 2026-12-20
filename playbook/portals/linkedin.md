@@ -1,0 +1,11 @@
+# LinkedIn
+- Search: Jobs, with the title query, location and "Remote" if enabled; sort by most recent; Easy Apply filter for step 1.
+- Saved resumes live at linkedin.com/jobs/application-settings/. If `outreach.linkedin_keep_only_general_cv` is on: delete them before each Easy Apply (each "..." > Delete), upload the tailored CV inside the form and confirm it is the selected file before submitting; after the last Easy Apply of the run, leave only the current general CV saved.
+- The file input is hidden. Find the input the "Upload resume" button uses, make it visible, then use the file-upload tool on it. Never open the native file picker.
+- Some Easy Apply forms backed by Workable pre-fill a cover letter from another job: clear it.
+- "Apply on company website" opens a new tab; log the role to external-queue.md instead of applying in step 1.
+- Hiring team: "Meet the hiring team" on the job page loads late; wait a few seconds before reading it.
+- Invites: the profile's Connect button, or "More" > Connect. If LinkedIn asks for the person's email, pick someone else.
+- Applied tab (My jobs > Applied) shows roles the user applied to by hand; give those the same day-0 invite.
+- Any warning, restriction or "weekly invitation limit" notice: stop invites for 7 days (NETWORKING.md section 2).
+- Never turn on the #OpenToWork photo frame unless the user asks.
