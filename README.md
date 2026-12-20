@@ -2,7 +2,7 @@
 
 **An AI job-search agent that applies, follows up and networks for you, every day, while you keep your day job.**
 
-Shortlisted sits on top of [career-ops](https://github.com/santifer/career-ops), the open-source job-search toolkit that scans boards, scores postings and tailors CVs. career-ops gives you the engine. Shortlisted makes it run on its own: a daily routine that works through your job sites one by one, sends a tailored one-page CV with every application, gets you in front of the people who posted the job, keeps a networking pipeline warm for months, and posts on LinkedIn in your voice. It was built and refined over months of real daily use in a real job hunt, and every rule in it exists because something went wrong without it.
+Shortlisted is a self-contained job-search agent for Claude: a daily routine that works through your job sites one by one, sends a tailored one-page CV with every application, gets you in front of the people who posted the job, keeps a networking pipeline warm for months, and posts on LinkedIn in your voice. It was built and refined over months of real daily use in a real job hunt, and every rule in it exists because something went wrong without it.
 
 You fill in your own details once. After that, you say **"run shortlisted"** and read the report.
 
@@ -12,7 +12,7 @@ You fill in your own details once. After that, you say **"run shortlisted"** and
 |---|---|
 | Scan | Every search you set, on every job site you enabled, newest first. Anything already seen or applied to is skipped, including the same job reposted under an agency's name. |
 | Score | Reads the whole post and scores the fit 1 to 5 against your profile and your skip rules (pay floor, city, seniority, requirements you don't meet). |
-| Tailor | Builds a new one-page CV for that one job, only from your own fact bank. Checked for ATS score, keyword stuffing, page fill, a gap at the bottom, banned AI phrases, claims you must never make, and PDF metadata that would show it was machine-made. |
+| Tailor | Builds a new one-page CV for that one job, only from your own fact bank. Checked for invented facts (every number, employer and school must be in your own CV), ATS readiness, keyword stuffing, page fill, a gap at the bottom, banned AI phrases, claims you must never make, and PDF metadata that would show it was machine-made. |
 | Apply | Easy Apply on the spot, answering screener questions from your saved answers. Company-site roles go into a queue with their CV ready. If a post gives an email address, it also emails your CV. |
 | Reach the poster | A connection invite to the person who posted the job (or the hiring manager), then a comment on their post once they accept, then a short intro asking to be mentioned to the hiring team. |
 | Inbox | Reads every portal's messages and your email, logs recruiter replies, and drafts answers for you to approve by number. |
@@ -32,25 +32,35 @@ You do the parts that need a human:
 See [SAFETY.md](SAFETY.md) for the full list of limits.
 
 ## Requirements
-- [career-ops](https://github.com/santifer/career-ops) installed (Node.js 20+), with its own setup done.
 - Claude with browser control. Best: the Claude desktop app with **Claude in Chrome**, so it works in your own signed-in browser. Claude Code with a browser tool also works.
-- Python 3 with `pypdf`, and `pdfinfo` / `pdftotext` (poppler-utils).
+- Python 3.9 or newer. The installer adds the rest (Playwright with Chromium for the PDFs, pypdf, PyYAML).
 - Optional: Gmail (or another mail connector) for email applications and replies.
+
+Nothing else. No Node.js, no other toolkit to install first.
 
 ## Install
 ```bash
 git clone https://github.com/faisalmoin95/shortlisted.git
 cd shortlisted
-bash install.sh ~/career-ops          # macOS, Linux, WSL, Git Bash
+bash install.sh                                        # macOS, Linux, WSL, Git Bash
 # Windows PowerShell:
-# powershell -ExecutionPolicy Bypass -File install.ps1 -CareerOps C:\Users\you\career-ops
+# powershell -ExecutionPolicy Bypass -File install.ps1
 ```
-The installer copies the playbook into `career-ops/data/shortlisted/`, the CV tools into `career-ops/data/tools/`, empty tracking files into `career-ops/data/`, and the four skills into `~/.claude/skills/`. Re-run it to update; it never overwrites your config, CV, rules or logs.
+No git? Click **Code > Download ZIP** on this page, unzip it, and run the installer inside the folder.
 
-Using the Claude app instead of Claude Code? Run `bash scripts/package-skills.sh` and add each zip in `dist/` as a skill in the app.
+The installer sets up the Python packages and the PDF browser, creates your private files (`cv.md`, `config/shortlisted.yml`, `config/cv-bullets.json`, `data/`), and copies the four skills into `~/.claude/skills/`. Re-run it after updating; it never overwrites your files. Your private files are listed in `.gitignore`, so they can never be committed by accident.
+
+Using the Claude app instead of Claude Code? Run `bash scripts/package-skills.sh` and add each zip in `dist/` as a skill in the app. Connect the Shortlisted folder to the chat so the skills can read it.
+
+Try the CV builder on the sample first:
+```bash
+cp config/cv.example.md cv.md && cp config/cv-bullets.example.json config/cv-bullets.json && cp config/cv-jobs.example.json data/cv-jobs.json
+python3 tools/cvkit.py build general
+python3 tools/cvkit.py render general "Example Co - Senior Accountant"
+```
 
 ## Set up (about 20 minutes, once)
-Open Claude with your career-ops folder connected and say **"set up shortlisted"**. It will:
+Open Claude with the Shortlisted folder connected and say **"set up shortlisted"**. It will:
 1. Read your current CV and turn it into a fact bank of achievement bullets that you correct and approve. Every CV it ever builds comes only from this bank.
 2. Ask your target titles, cities, pay floor, and the requirements you don't meet.
 3. Ask the standard form answers your market uses (notice period, work authorisation and so on), once.
@@ -72,23 +82,24 @@ Open Claude with your career-ops folder connected and say **"set up shortlisted"
 You can schedule the daily run with your Claude app's scheduled tasks. Your computer and browser need to be on for it to work.
 
 ## Your data
-Everything personal stays in your own career-ops folder: your CV, fact bank, answers, logs and drafts. This repository contains only templates and rules. Never commit your filled-in files to a public fork.
+Everything personal stays in your own copy of the folder, in files Git ignores: your CV, fact bank, answers, logs and drafts. This repository contains only templates and rules. Never commit your filled-in files to a public fork.
 
 ## How it is organised
 ```
 skills/            shortlisted-setup, shortlisted-daily, shortlisted-network, shortlisted-posts
-playbook/          RUNBOOK, NETWORKING, OUTREACH (research + templates), WRITING (voice rules), house-rules
+playbook/          RUNBOOK, SCORING, NETWORKING
 playbook/portals/  LinkedIn, Indeed, company ATS forms, email applications, agencies, template, library/
-config/            shortlisted.example.yml, cv-bullets.example.json, cv-jobs.example.json, cv.example.md (a sample to try the CV builder)
-tools/             tailor.py (per-job CV builder and checker), PDF and link helpers
-templates/data/    empty tracking files
+tools/             cvkit.py (CV and cover-letter builder, fact check, ATS check, PDF), cv-template.html
+config/            example settings, example fact bank, example CV
+templates/data/    starting copies of your tracking files, writing rules, outreach research and house rules
+cv.md, config/shortlisted.yml, config/cv-bullets.json, data/, output/   yours, created by the installer, never committed
 ```
 
 ## Contributing
 Notes for more job sites and regions are the most useful contribution: copy `playbook/portals/_template.md`. Run `scripts/check-no-personal-data.sh` before every pull request.
 
 ## Credits
-Built on [career-ops](https://github.com/santifer/career-ops) by Santiago Fernández de Valderrama (MIT). Shortlisted is an independent add-on and is not affiliated with or endorsed by career-ops, LinkedIn, Indeed or any job site. Created by Mohammed Faisal Main Bhuyan.
+Created by Mohammed Faisal Main Bhuyan. Shortlisted grew out of a personal job-search setup that started on [career-ops](https://github.com/santifer/career-ops) by Santiago Fernández de Valderrama; it now runs on its own and shares no code with it. Not affiliated with or endorsed by career-ops, LinkedIn, Indeed or any job site.
 
 ## Disclaimer
 Automating activity on LinkedIn and other job sites may break their terms of service and can get an account restricted. Shortlisted keeps to conservative limits and stops at the first warning, but you use it at your own risk, on your own account, and you are responsible for every application and message sent in your name. Read [SAFETY.md](SAFETY.md).

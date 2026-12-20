@@ -1,39 +1,33 @@
-# Shortlisted installer for Windows PowerShell.
-# Usage: powershell -ExecutionPolicy Bypass -File install.ps1 [-CareerOps C:\Users\you\career-ops]
-# Safe to re-run for updates: your config, CV, house rules, voice notes and logs are never overwritten.
-param([string]$CareerOps = "$HOME\career-ops")
+# Shortlisted installer for Windows PowerShell. Run it from the Shortlisted folder:
+#   powershell -ExecutionPolicy Bypass -File install.ps1
+# Safe to re-run after updating: your CV, config, rules, voice notes and logs are never overwritten.
 $ErrorActionPreference = "Stop"
-$Src = Split-Path -Parent $MyInvocation.MyCommand.Path
-if (-not (Test-Path "$CareerOps\generate-pdf.mjs")) { Write-Error "career-ops not found at $CareerOps. Install it first: https://github.com/santifer/career-ops" }
+Set-Location (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$py = Get-Command python -ErrorAction SilentlyContinue
+if (-not $py) { $py = Get-Command py -ErrorAction SilentlyContinue }
+if (-not $py) { Write-Error "Python 3 is required: https://www.python.org/downloads/ (tick 'Add python.exe to PATH')" }
+$py = $py.Source
 
-function Copy-New($from, $to)  { if (Test-Path $to) { "  kept   $to" } else { Copy-Item $from $to -Recurse; "  added  $to" } }
-function Copy-Over($from, $to) { Copy-Item $from $to -Recurse -Force; "  update $to" }
+"Python packages:"
+& $py -m pip install --user -q -r requirements.txt
+"PDF browser (Chromium for Playwright):"
+& $py -m playwright install chromium
 
-foreach ($d in "data\shortlisted\portals","data\tools","config","data\linkedin-posts") { New-Item -ItemType Directory -Force "$CareerOps\$d" | Out-Null }
-"Playbook:"
-Copy-Over "$Src\playbook\RUNBOOK.md"    "$CareerOps\data\shortlisted\RUNBOOK.md"
-Copy-Over "$Src\playbook\NETWORKING.md" "$CareerOps\data\shortlisted\NETWORKING.md"
-Get-ChildItem "$Src\playbook\portals\*.md" | ForEach-Object { Copy-Over $_.FullName "$CareerOps\data\shortlisted\portals\$($_.Name)" }
-New-Item -ItemType Directory -Force "$CareerOps\data\shortlisted\portals\library" | Out-Null
-Copy-Item "$Src\playbook\portals\library\*" "$CareerOps\data\shortlisted\portals\library\" -Recurse -Force; "  update portals\library"
-Copy-New "$Src\playbook\OUTREACH.md"    "$CareerOps\data\shortlisted\OUTREACH.md"
-Copy-New "$Src\playbook\WRITING.md"     "$CareerOps\data\shortlisted\WRITING.md"
-Copy-New "$Src\playbook\house-rules.md" "$CareerOps\data\shortlisted\house-rules.md"
-Copy-New "$Src\config\cv-jobs.example.json" "$CareerOps\data\shortlisted\cv-jobs.json"
-"Tools:"
-Get-ChildItem "$Src\tools\*" | ForEach-Object { Copy-Over $_.FullName "$CareerOps\data\tools\$($_.Name)" }
-"Config templates:"
-Copy-Over "$Src\config\shortlisted.example.yml" "$CareerOps\config\shortlisted.example.yml"
-Copy-Over "$Src\config\cv-bullets.example.json" "$CareerOps\config\cv-bullets.example.json"
-"Tracking files:"
-Get-ChildItem "$Src\templates\data\*" -File | ForEach-Object { Copy-New $_.FullName "$CareerOps\data\$($_.Name)" }
-Copy-New "$Src\templates\data\linkedin-posts\post-log.tsv" "$CareerOps\data\linkedin-posts\post-log.tsv"
+"Your files (created once, never overwritten):"
+New-Item -ItemType Directory -Force data, output, data\linkedin-posts | Out-Null
+Get-ChildItem templates\data -File | ForEach-Object {
+  $t = "data\$($_.Name)"; if (Test-Path $t) { "  kept   $t" } else { Copy-Item $_.FullName $t; "  added  $t" } }
+if (-not (Test-Path data\linkedin-posts\post-log.tsv)) { Copy-Item templates\data\linkedin-posts\post-log.tsv data\linkedin-posts\ }
+if (-not (Test-Path config\shortlisted.yml)) { Copy-Item config\shortlisted.example.yml config\shortlisted.yml; "  added  config\shortlisted.yml" }
+if (-not (Test-Path config\cv-bullets.json)) { Copy-Item config\cv-bullets.example.json config\cv-bullets.json; "  added  config\cv-bullets.json" }
 
 $Skills = if ($env:CLAUDE_SKILLS_DIR) { $env:CLAUDE_SKILLS_DIR } else { "$HOME\.claude\skills" }
-"Skills (Claude Code) -> $Skills"
-Get-ChildItem "$Src\skills" -Directory | ForEach-Object {
+"Skills for Claude Code -> $Skills"
+Get-ChildItem skills -Directory | ForEach-Object {
   New-Item -ItemType Directory -Force "$Skills\$($_.Name)" | Out-Null
-  Copy-Item "$($_.FullName)\SKILL.md" "$Skills\$($_.Name)\SKILL.md" -Force; "  update $Skills\$($_.Name)"
-}
+  Copy-Item "$($_.FullName)\SKILL.md" "$Skills\$($_.Name)\SKILL.md" -Force; "  $($_.Name)" }
+
+& $py tools\cvkit.py selftest
+if ($LASTEXITCODE -ne 0) { "(cv.md and your fact bank are filled in during setup; the rest above must be OK.)" }
 ""
-"Done. Next: open Claude in your career-ops folder and say:  set up shortlisted"
+"Done. Open Claude with this folder connected and say:  set up shortlisted"
