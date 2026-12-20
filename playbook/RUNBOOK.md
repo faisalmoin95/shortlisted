@@ -1,10 +1,10 @@
 # Shortlisted RUNBOOK
 
-Read at the start of every run. Your own rules go in `house-rules.md` next to this file; where they differ from this RUNBOOK, they win. Portal-specific quirks are in `portals/`.
+Read at the start of every run. Your own rules go in `data/house-rules.md`; where they differ from this RUNBOOK, they win. Portal-specific quirks are in `portals/`.
 
 ## 1. Session setup
-1. Work from the career-ops folder root. In a fresh Linux VM (the Claude desktop app's shell), run `bash data/tools/bootstrap-render.sh` once; if Playwright says "Executable doesn't exist", run `npx playwright install chromium-headless-shell`.
-2. Build a CV: `python3 data/tools/tailor.py <slug>`. Render it: `python3 data/tools/tailor.py --render <slug> "<Company> - <Role>"`.
+1. Work from the Shortlisted folder root. In a fresh Linux VM (the Claude desktop app's shell), run `bash tools/bootstrap-render.sh` once; if Playwright says "Executable doesn't exist", run `python3 -m playwright install chromium`.
+2. Build a CV: `python3 tools/cvkit.py build <slug>`. Render it: `python3 tools/cvkit.py render <slug> "<Company> - <Role>"`.
 3. Upload a CV from the browser: the PDF has to be reachable by the browser tool. With Claude in Chrome, stage the file and use the file-upload tool on the page's file input. Never click a native file picker; it opens a dialog the agent cannot see.
 4. Deleting files may be blocked in the connected folder. Leave temp files; never ask to turn deletion on just to tidy up.
 
@@ -55,7 +55,7 @@ For boards with no apply button, and for posts that give an application email (`
 After each portal, open its messages and the application dashboards of any ATS the user has used (Workable, Workday and similar). Log every message in `applications.md` (Responded / Interview / Rejected / Info requested) and `pipeline.md`. Draft replies into `inbox-drafts.md` from `cv.md` and `answers:` only. Never accept an interview slot, book a call or upload a document without the user's yes. Ignore anything asking for fees, payments or ID numbers.
 
 ## 9. Filing after each application
-Move `output/Pending/<folder>` to `output/<YYYY-MM-DD>/`; add the row to `applications.md`; append to `pdf-index.tsv`, `pipeline.md` and `seen-jobs.tsv`; update `external-queue.md`. Run `node analyze-patterns.mjs` every 100 tracker rows.
+Move `output/Pending/<folder>` to `output/<YYYY-MM-DD>/`; add the row to `applications.md`; append to `pdf-index.tsv`, `pipeline.md` and `seen-jobs.tsv`; update `external-queue.md`. Every 100 applications, review `applications.md` outcomes by score band, portal and CV title, and say in the report what that suggests.
 
 ## 10. Profiles that store a CV
 Some boards send a CV stored on the user's profile instead of the one you upload (see each portal file). Before applying there, check the stored CV is the current general CV. After any apply that replaced it, restore the general CV. On LinkedIn, if `outreach.linkedin_keep_only_general_cv`, delete saved resumes before each Easy Apply, upload the tailored CV in the form, and after the last Easy Apply of the run leave only the current general CV saved.
