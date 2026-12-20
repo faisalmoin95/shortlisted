@@ -5,7 +5,7 @@ description: LinkedIn networking side-line for Shortlisted. Trigger on "run netw
 
 # Shortlisted networking
 
-Read `data/shortlisted/NETWORKING.md` in full before doing anything; it holds the rules. Then read `config/shortlisted.yml` (`networking:` section), `data/shortlisted/WRITING.md`, `data/shortlisted/house-rules.md`, and the state files: `data/invite-ledger.tsv`, `data/networking-pipeline.tsv`, `data/networking-stats.tsv`, `data/comment-engagement-log.tsv`, `data/outreach-log.tsv`.
+Read `playbook/NETWORKING.md` in full before doing anything; it holds the rules. Then read `config/shortlisted.yml` (`networking:` section), `data/WRITING.md`, `data/house-rules.md`, and the state files: `data/invite-ledger.tsv`, `data/networking-pipeline.tsv`, `data/networking-stats.tsv`, `data/comment-engagement-log.tsv`, `data/outreach-log.tsv`.
 
 ## Each run
 1. **Safety check first.** If `data/networking-stats.tsv` records a LinkedIn warning, a weekly-limit notice or a human-verification screen in the last 7 days, send no invites this run; do steps 3 and 4 only and say so in the report.
