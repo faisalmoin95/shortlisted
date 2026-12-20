@@ -1,0 +1,10 @@
+# Never commit filled-in personal files
+config/shortlisted.yml
+config/cv-bullets.json
+/data/
+/output/
+/cv.md
+*.pdf
+dist/
+scripts/private-terms.txt
+.DS_Store
