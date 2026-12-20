@@ -1,5 +1,5 @@
 # Shortlisted configuration. Copied to config/shortlisted.yml and filled in by the
-# shortlisted-setup skill. Everything here stays in your own career-ops folder.
+# shortlisted-setup skill. Everything here stays in your own Shortlisted folder.
 
 setup_complete: false
 
@@ -32,7 +32,7 @@ filters:
     - "nationals only"
 
 thresholds:
-  apply_score: 3.0                 # career-ops 1-5 score; apply at or above
+  apply_score: 3.0                 # 1-5 score from playbook/SCORING.md; apply at or above
   auto_submit_external: 3.5        # used only if automation.auto_submit_external is true
 
 automation:
@@ -63,7 +63,9 @@ answers:                           # standard answers for forms; only what your 
 cv_rules:
   file_name: "Resume - {full_name}.pdf"
   page_format: "a4"                # a4 | letter
-  ats_min: 95
+  margin_in: 0.6
+  min_font_pt: 10
+  ats_min: 90                      # Shortlisted's own ATS-readiness heuristic (0-100)
   keyword_cap: 3
   fill_min: 92
   fill_max: 99
@@ -72,8 +74,8 @@ cv_rules:
 portals:                           # order = run order. LinkedIn and Indeed are on by default.
   - { name: linkedin, enabled: true }
   - { name: indeed,   enabled: true, site: "www.indeed.com" }   # use your country's Indeed, e.g. uk.indeed.com
-  # Add your other job sites below, each with a note in data/shortlisted/portals/<name>.md.
-  # Ready notes for some sites are in data/shortlisted/portals/library/. Examples:
+  # Add your other job sites below, each with a note in playbook/portals/<name>.md.
+  # Ready notes for some sites are in playbook/portals/library/. Examples:
   # - { name: bayt, enabled: true }
   # - { name: naukrigulf, enabled: true }
 

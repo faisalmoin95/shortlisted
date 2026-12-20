@@ -1,10 +1,41 @@
 {
   "general": {
     "title": "Senior Accountant",
-    "summary": "Senior Accountant with 6 years in multi-entity close, payroll and vendor cost control. Cut operating costs 18% and recovered USD 250K in overdue receivables.",
-    "comp": "Month-end close | Payroll | Accounts payable | Accounts receivable | Bank reconciliation | VAT returns | ERP migration | Cost control",
-    "bullets": { "cur": ["cur_close", "cur_cost", "cur_pay"], "prev": ["prev_ar", "prev_erp"] },
-    "skills": [["Systems", "Excel (advanced), ERP"], ["Languages", "English (professional), Arabic (conversational)"]],
+    "summary": "Senior Accountant with 9 years in multi-entity close, payroll, accounts payable and VAT. Cut operating costs 18% (USD 400K a year), recovered USD 250K in overdue receivables and closed 3 annual audits with no adjustments.",
+    "comp": "Month-end close | Year-end close | Payroll | Accounts payable | Accounts receivable | Bank reconciliation | VAT returns | Audit support | ERP migration | Cost control | Management accounts",
+    "bullets": {
+      "cur": [
+        "cur_close",
+        "cur_cost",
+        "cur_pay",
+        "cur_ap",
+        "cur_bank",
+        "cur_vat",
+        "cur_audit"
+      ],
+      "prev": [
+        "prev_ar",
+        "prev_erp",
+        "prev_close",
+        "prev_fx",
+        "prev_budget"
+      ],
+      "first": [
+        "first_ar",
+        "first_fa",
+        "first_gl"
+      ]
+    },
+    "skills": [
+      [
+        "Systems",
+        "Excel (advanced: pivot tables, XLOOKUP, Power Query), ERP, online banking portals"
+      ],
+      [
+        "Languages",
+        "English (professional), Arabic (conversational)"
+      ]
+    ],
     "kw": "month-end close, payroll, reconciliation, VAT, ERP"
   }
 }
