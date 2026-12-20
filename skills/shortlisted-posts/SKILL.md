@@ -5,7 +5,7 @@ description: The user's own LinkedIn posts for Shortlisted. Trigger on "write my
 
 # Shortlisted posts
 
-Read `config/shortlisted.yml` (`posts:`), `cv.md`, `config/cv-bullets.json`, `data/shortlisted/WRITING.md`, `data/shortlisted/house-rules.md`, the current calendar in `data/linkedin-posts/` and `data/linkedin-posts/post-log.tsv`.
+Read `config/shortlisted.yml` (`posts:`), `cv.md`, `config/cv-bullets.json`, `data/WRITING.md`, `data/house-rules.md`, the current calendar in `data/linkedin-posts/` and `data/linkedin-posts/post-log.tsv`.
 
 ## Writing a batch
 1. One calendar file per month: `data/linkedin-posts/calendar-<YYYY-MM>.md`. Cadence, days and time come from `posts:`. Default: one post a weekday, none at weekends, because a second post within 24 hours tends to cut the first one's reach.
