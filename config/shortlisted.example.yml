@@ -1,0 +1,114 @@
+# Shortlisted configuration. Copied to config/shortlisted.yml and filled in by the
+# shortlisted-setup skill. Everything here stays in your own career-ops folder.
+
+setup_complete: false
+
+run:
+  timezone: "Asia/Dubai"          # IANA name
+  research_day: "Sunday"           # weekly research and self-improvement pass
+  trigger_phrase: "run shortlisted"
+
+search:
+  queries:                         # one search per line, per portal
+    - "Accountant"
+    - "Financial Analyst"
+  skip_titles:                     # always skip these
+    - "Audit Trainee"
+  locations:
+    - "Dubai"
+  include_remote: true
+
+filters:
+  min_pay: 0                       # monthly, in pay_currency; 0 = no floor
+  pay_currency: "AED"
+  apply_when_pay_unstated: true
+  seniority: ["mid", "senior"]
+  max_years_required: 7
+  remote: "same-country"           # none | same-country | anywhere | anywhere-if-pay-is-high
+  relocate: false
+  part_time: false
+  hard_gates:                      # requirements you do not meet; roles that insist on them are skipped
+    - "bachelor's degree required"
+    - "nationals only"
+
+thresholds:
+  apply_score: 3.0                 # career-ops 1-5 score; apply at or above
+  auto_submit_external: 3.5        # used only if automation.auto_submit_external is true
+
+automation:
+  auto_submit_external: false      # true = Phase B submits qualifying company-site roles without asking
+
+answers:                           # standard answers for forms; only what your market's forms ask
+  current_pay: ""
+  expected_pay: ""
+  salary_approach: "ask for the range first, then 'open to negotiation'"
+  notice_period: ""
+  can_join_immediately: ""
+  work_authorisation: ""
+  needs_sponsorship: ""
+  residence_status: ""
+  driving_licence: ""
+  own_car: ""
+  nationality: ""
+  country_of_birth: ""
+  date_of_birth: ""               # leave empty unless your market's forms ask for it
+  gender: ""
+  marital_status: ""
+  highest_education: ""
+  languages: []                    # e.g. ["English - Professional", "Arabic - Conversational"]
+  years_by_skill: {}               # e.g. {"Excel": 6, "SAP": 2}
+  restrictive_agreements: ""       # non-compete / non-solicit
+  voluntary_disclosures: "leave blank"
+
+cv_rules:
+  file_name: "Resume - {full_name}.pdf"
+  page_format: "a4"                # a4 | letter
+  ats_min: 95
+  keyword_cap: 3
+  fill_min: 92
+  fill_max: 99
+  max_bottom_gap_pt: 15
+
+portals:                           # order = run order. LinkedIn and Indeed are on by default.
+  - { name: linkedin, enabled: true }
+  - { name: indeed,   enabled: true, site: "www.indeed.com" }   # use your country's Indeed, e.g. uk.indeed.com
+  # Add your other job sites below, each with a note in data/shortlisted/portals/<name>.md.
+  # Ready notes for some sites are in data/shortlisted/portals/library/. Examples:
+  # - { name: bayt, enabled: true }
+  # - { name: naukrigulf, enabled: true }
+
+agencies: []                       # e.g. ["Robert Half", "Michael Page", "Hays"]
+
+outreach:
+  invite_every_application: true
+  comment_after_accept: true
+  intro_needs_approval: true       # the day-after intro message
+  replies_need_approval: true      # always recommended
+  email_apply_when_post_gives_email: true
+  max_emails_per_run: 10
+  linkedin_keep_only_general_cv: true
+
+networking:
+  enabled: false
+  monthly_goal: 300
+  daily_invite_cap: 20             # shared with application invites
+  weekly_invite_cap: 80            # rolling 7 days, shared
+  months_before_ask: 3
+  comments_need_approval: true
+  first_messages_need_approval: true
+  former_employers: []
+  schools: []
+  target_companies: []
+  priority_industries: []
+
+posts:
+  enabled: false
+  per_week: 5
+  days: ["Sun", "Mon", "Tue", "Wed", "Thu"]
+  time: "13:00"
+  require_approval: true
+  topics: []
+
+writing:
+  lens: ""                         # optional private lens for reading people, never named in messages
+  writing_style_skill: ""          # name of a writing-style skill to apply, if you have one

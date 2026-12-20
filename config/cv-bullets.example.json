@@ -1,0 +1,33 @@
+{
+  "_comment": "Your CV fact bank. tailor.py builds every CV only from this file. shortlisted-setup fills it from your existing CV; every bullet must be something you would defend in an interview.",
+  "header": {
+    "full_name": "Jane Smith",
+    "phone": "+1 555 0123",
+    "email": "jane@example.com",
+    "linkedin": { "url": "https://linkedin.com/in/janesmith", "display": "linkedin.com/in/janesmith" },
+    "location_line": "Dubai, UAE | Valid residence visa | 30 days notice"
+  },
+  "roles": [
+    { "key": "cur",  "company": "Example Trading Co.", "role": "Senior Accountant", "dates": "2023 – Present", "context": "Multi-branch retail group" },
+    { "key": "prev", "company": "Sample Services LLC", "role": "Accountant",        "dates": "2019 – 2023",    "context": "" }
+  ],
+  "bullets": {
+    "cur_close":  "Own month-end and year-end closing for 12 entities, with every close delivered on schedule.",
+    "cur_cost":   "Cut operating costs **18%** (USD 400K a year) by renegotiating vendor contracts.",
+    "cur_pay":    "Run monthly payroll for 300 employees with zero late payments.",
+    "prev_ar":    "Recovered **USD 250K** in overdue receivables and kept every account under 45 days.",
+    "prev_erp":   "Led the migration from spreadsheets to an ERP with no disruption to reporting."
+  },
+  "required_bullets": {
+    "_comment": "Bullets that must appear on every CV, by role key.",
+    "prev": ["prev_ar"]
+  },
+  "education": [
+    { "title": "BSc Accounting, Example University", "year": "2018" }
+  ],
+  "languages": "English (professional), Arabic (conversational)",
+  "banned_phrases": ["spearhead", "leverag", "orchestrat", "synergy", "results-driven", "seamless", "robust", "passionate", "adept", "cutting-edge", "meticulous", "proven track record"],
+  "fact_guards": [
+    { "_comment": "Regexes that must NOT match the CV text (lowercased). Use them for claims you must never make.", "pattern": "phd|doctorate", "message": "No doctorate claimed" }
+  ]
+}
