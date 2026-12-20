@@ -39,7 +39,7 @@ See [SAFETY.md](SAFETY.md) for the full list of limits.
 
 ## Install
 ```bash
-git clone https://github.com/<your-account>/shortlisted.git
+git clone https://github.com/faisalmoin95/shortlisted.git
 cd shortlisted
 bash install.sh ~/career-ops          # macOS, Linux, WSL, Git Bash
 # Windows PowerShell:
