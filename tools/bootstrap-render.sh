@@ -12,7 +12,7 @@ fetch_lib() {
   if [ ! -e "$LIBDIR/$marker" ]; then
     echo "[bootstrap] $marker missing, restoring into $XLIBS"
     f="$XLIBS/$(basename "$url")"
-    curl -fsSL "$url" -o "$f" || { echo "[bootstrap] FAIL: download blocked or failed for $url; tell the user the PDF render environment cannot be restored"; return 1; }
+    curl -fsSL "$url" -o "$f" || { echo "[bootstrap] FAIL: download blocked or failed for $url; tell the user the PDF browser cannot run in this VM"; return 1; }
     dpkg -x "$f" "$XLIBS" || { echo "[bootstrap] FAIL: dpkg -x $f"; return 1; }
   fi
 }

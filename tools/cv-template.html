@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{{NAME}}</title>
+<style>
+  /* Plain one-column layout that ATS parsers read well: real text, no tables, no columns, no icons. */
+  @page { size: {{PAGE_W}} {{PAGE_H}}; margin: {{MARGIN}}; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; }
+  .page { width: 100%; }
+  h1 { font-size: 20pt; margin: 0; letter-spacing: .2pt; }
+  .title { font-size: 12pt; font-weight: bold; margin: 1pt 0 2pt; }
+  .contact, .location { font-size: 10pt; }
+  .contact a { color: #0645AD; text-decoration: underline; }
+  a { color: inherit; text-decoration: none; }
+  h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: .6pt; border-bottom: 1px solid #444; margin: 9pt 0 4pt; padding-bottom: 1pt; }
+  p { margin: 0; }
+  .job { margin-bottom: 5pt; }
+  .job-head { font-weight: bold; }
+  .role { font-style: italic; }
+  .ctx { font-size: 10pt; color: #333; }
+  ul { margin: 2pt 0 0 14pt; padding: 0; }
+  li { margin: 0 0 1.5pt; }
+  .edu, .skill { margin-bottom: 1.5pt; }
+</style></head>
+<body><div class="page">
+  <h1>{{NAME}}</h1>
+  <div class="title">{{TITLE}}</div>
+  <div class="contact">{{CONTACT}}</div>
+  <div class="location">{{LOCATION}}</div>
+  <section class="summary"><h2>Professional Summary</h2><p>{{SUMMARY}}</p></section>
+  <section class="comp"><h2>Core Competencies</h2><p>{{COMP}}</p></section>
+  <section class="experience"><h2>Work Experience</h2>{{EXPERIENCE}}</section>
+  <section class="education"><h2>Education</h2>{{EDUCATION}}</section>
+  <section class="skills"><h2>Skills</h2>{{SKILLS}}</section>
+  <section class="languages"><h2>Languages</h2><p>{{LANGUAGES}}</p></section>
+</div></body></html>
