@@ -10,7 +10,7 @@ You fill in your own details once. After that, you say **"run shortlisted"** and
 
 | Step | What happens |
 |---|---|
-| Scan | Every search you set, on every job site you enabled, newest first. Anything already seen or applied to is skipped, including the same job reposted under an agency's name. |
+| Scan | Every search you set, on every job site you enabled, newest first. Closed or expired posts are dropped before scoring. Duplicates are matched on company, normalised title and location across every site, so the same role on LinkedIn, Indeed and a local board is applied to once, even when the title is worded differently or an agency reposted it. |
 | Score | Reads the whole post and scores the fit 1 to 5 against your profile and your skip rules (pay floor, city, seniority, requirements you don't meet). |
 | Tailor | Builds a new one-page CV for that one job, only from your own fact bank. Checked for invented facts (every number, employer and school must be in your own CV), ATS readiness, keyword stuffing, page fill, a gap at the bottom, banned AI phrases, claims you must never make, and PDF metadata that would show it was machine-made. |
 | Apply | Easy Apply on the spot, answering screener questions from your saved answers. Company-site roles go into a queue with their CV ready. If a post gives an email address, it also emails your CV. |
@@ -89,7 +89,7 @@ Everything personal stays in your own copy of the folder, in files Git ignores: 
 skills/            shortlisted-setup, shortlisted-daily, shortlisted-network, shortlisted-posts
 playbook/          RUNBOOK, SCORING, NETWORKING
 playbook/portals/  LinkedIn, Indeed, company ATS forms, email applications, agencies, template, library/
-tools/             cvkit.py (CV and cover-letter builder, fact check, ATS check, PDF), cv-template.html
+tools/             cvkit.py (CV and cover-letter builder, fact check, ATS check, PDF), cv-template.html, dedupe.py (duplicates and closed posts)
 config/            example settings, example fact bank, example CV
 templates/data/    starting copies of your tracking files, writing rules, outreach research and house rules
 cv.md, config/shortlisted.yml, config/cv-bullets.json, data/, output/   yours, created by the installer, never committed
