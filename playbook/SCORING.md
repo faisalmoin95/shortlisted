@@ -3,6 +3,8 @@
 Read the whole post first. Score against `cv.md`, `config/cv-bullets.json` and the filters in `config/shortlisted.yml`. Write the score and a one-line reason into `seen-jobs.tsv`.
 
 ## Gates (any one = skip, no score)
+- The post is closed, expired, filled or past its deadline.
+- `tools/dedupe.py check` says DUPLICATE (same company, normalised title and location already seen or applied to on any site).
 - A hard requirement in `filters.hard_gates` that the post insists on ("must", "required", "only").
 - Stated pay below `filters.min_pay`.
 - Seniority outside `filters.seniority`, or more than `filters.max_years_required` years demanded.

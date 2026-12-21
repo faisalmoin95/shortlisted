@@ -10,7 +10,9 @@ Read at the start of every run. Your own rules go in `data/house-rules.md`; wher
 
 ## 2. Scoring and skip rules
 - Read the whole job post before scoring. A truncated read is not a reason to skip.
-- Agency and aggregator posts (a recruiter or "Confidential" in the employer slot): open the job and find the real employer, then check `applications.md` for employer + title before scoring. The same role is often reposted on several boards.
+- Agency and aggregator posts (a recruiter or "Confidential" in the employer slot): open the job and find the real employer first. The same role is often reposted on several boards.
+- Duplicate check, before scoring, on every site: `python3 tools/dedupe.py check --company "<real employer>" --title "<title>" --location "<city or Remote>" --portal <site> --id <job id>`. It matches company (legal suffixes ignored), a normalised title (abbreviations, punctuation, city names and "urgent/hiring" noise removed) and location across `seen-jobs.tsv` and `applications.md`, so the same role on LinkedIn, Indeed and a local board is caught even with a different URL or slightly different title. DUPLICATE: log it as `duplicate of <row>` and move on. LIKELY-DUPLICATE (one side has no location): open both posts and decide; if same duties and same employer, treat as a duplicate. Always record the location in `seen-jobs.tsv` and `applications.md` so the next check has it.
+- Closed check, before scoring: if the page shows the post is closed (no longer accepting applications, expired, position filled, deadline passed, apply button gone or disabled), log decision `closed` in `seen-jobs.tsv` and move on. No score, no CV. When unsure, pipe the page text into `python3 tools/dedupe.py closed`.
 - Apply at `thresholds.apply_score` and above.
 - Skip, and log the reason in `seen-jobs.tsv`: titles in `search.skip_titles`; stated pay below `filters.min_pay`; seniority outside `filters.seniority`; hard gates in `filters.hard_gates` (nationality, degree, licence, certificate) that the user doesn't meet; part-time unless allowed; wrong city unless the role is remote and `filters.remote` allows it. Verify location on the employer's own page; aggregators often show the wrong city.
 - Unstated pay is not a skip.
@@ -55,6 +57,8 @@ For boards with no apply button, and for posts that give an application email (`
 After each portal, open its messages and the application dashboards of any ATS the user has used (Workable, Workday and similar). Log every message in `applications.md` (Responded / Interview / Rejected / Info requested) and `pipeline.md`. Draft replies into `inbox-drafts.md` from `cv.md` and `answers:` only. Never accept an interview slot, book a call or upload a document without the user's yes. Ignore anything asking for fees, payments or ID numbers.
 
 ## 9. Filing after each application
+Before submitting any queued company-site role in Phase B, re-open the post and run the closed check again; posts close between the scan and the apply. A closed row becomes `closed` in `external-queue.md` and its CV folder is left in `output/Pending/` unused.
+
 Move `output/Pending/<folder>` to `output/<YYYY-MM-DD>/`; add the row to `applications.md`; append to `pdf-index.tsv`, `pipeline.md` and `seen-jobs.tsv`; update `external-queue.md`. Every 100 applications, review `applications.md` outcomes by score band, portal and CV title, and say in the report what that suggests.
 
 ## 10. Profiles that store a CV
