@@ -24,7 +24,7 @@ Every message, note, comment or cover letter you write follows `data/WRITING.md`
 
 ## 1a. Run order: one portal at a time, end to end
 Portals run in the order listed under `portals:` in `config/shortlisted.yml` (only the ones with `enabled: true`; LinkedIn and Indeed by default, plus any sites the user added). If the user says "add a portal: <site>" during a run, follow the steps in `playbook/portals/README.md`, then include it from the next run. Finish all five steps on a portal before moving on:
-1. **Easy applies.** Run every search in `search.queries` with the location filters in `search.locations`. Skip anything already in `seen-jobs.tsv` (portal + id) or in `applications.md` (employer + title). Read the full job post, score it with `playbook/SCORING.md` (1 to 5), apply the skip rules, and apply at `thresholds.apply_score` or above. Build a tailored CV for every application (section 2). Answer screeners only from `cv.md` and `answers:` in `config/shortlisted.yml`; a question they don't cover goes to the user, never a guess. Checkpoint after every application or skip (section 4).
+1. **Easy applies.** Run every search in `search.queries` with the location filters in `search.locations`. Open each post, find the real employer behind agency posts, then run the closed check and `python3 tools/dedupe.py check` (company + normalised title + location across every site) as RUNBOOK section 2 says; skip and log closed posts and duplicates before any scoring. Read the full job post, score it with `playbook/SCORING.md` (1 to 5), apply the skip rules, and apply at `thresholds.apply_score` or above. Build a tailored CV for every application (section 2). Answer screeners only from `cv.md` and `answers:` in `config/shortlisted.yml`; a question they don't cover goes to the user, never a guess. Checkpoint after every application or skip (section 4).
 2. **Company-site roles.** Anything that sends you to an employer site goes to `data/external-queue.md` with its CV already built. Do not submit yet. Log the domain in `data/external-sites.tsv`.
 3. **Outreach for that portal's applications** (LinkedIn only): day-0 invites, follow-ups for people who accepted, nudges that are due. Rules in RUNBOOK section 6 and the shared caps in `playbook/NETWORKING.md` section 2.
 4. **Inbox.** Open the portal's messages. Log every recruiter or poster message. Draft replies into `data/inbox-drafts.md`.
@@ -43,7 +43,7 @@ Research what currently works for recruiter outreach, CV and ATS practice, and i
 
 ## 3. Phase B: the external queue (after all portals)
 1. Rows at or above `thresholds.auto_submit_external` with no blocker are submitted only if `automation.auto_submit_external: true`. Otherwise every row is listed for the user to pick by number.
-2. Sites with `account_required=no` in `external-sites.tsv` go first.
+2. Sites with `account_required=no` in `external-sites.tsv` go first. Re-open every post before submitting: if it has closed since the scan, mark the row `closed` and skip it.
 3. Cover letters only when the role requires one, written from `cv.md` facts per `WRITING.md`.
 4. Hard stops (mark the row `blocked(reason)` and move on; never work around them): CAPTCHA or "verify you are human" checks, account creation, passwords (the user signs in; if a password manager tool is connected, use it), documents the user doesn't hold, government ID or bank details, downloads from unknown sites.
 
