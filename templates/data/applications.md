@@ -1,4 +1,4 @@
 # Applications
 
-| # | Date | Company | Role | Portal | Score | CV folder | Status | Notes |
-|---|---|---|---|---|---|---|---|---|
+| # | Date | Company | Role | Location | Portal | Score | CV folder | Status | Notes |
+|---|---|---|---|---|---|---|---|---|---|
