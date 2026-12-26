@@ -3,16 +3,19 @@
 
   python3 tools/dedupe.py check --company "Acme LLC" --title "Sr. Accountant (Dubai)" --location "Dubai" [--portal linkedin --id 123]
       -> NEW, DUPLICATE <where>, or LIKELY-DUPLICATE <where> (exit 0 / 1 / 2)
-  python3 tools/dedupe.py closed < page.txt
-      -> CLOSED <phrase> or OPEN (exit 1 / 0). Pipe in the job page's visible text.
+  python3 tools/dedupe.py closed [--deadline 2026-01-31] < page.txt
+      -> CLOSED <reason> or OPEN (exit 1 / 0). Pipe in the job page's visible text.
+      The phrase list is English only. For any language, read the closing date on the page
+      and pass it as --deadline YYYY-MM-DD.
 
 A job is the same job when the company matches (legal suffixes ignored), the titles match after
 normalising (abbreviations, punctuation, city names, "urgent/hiring" noise removed), and the
-locations match. If one side has no location, it is reported as LIKELY-DUPLICATE for the agent to judge.
+locations match. Titles and companies in any script are compared, but not translated: the same role
+advertised in two languages is not matched. If one side has no location, it is reported as LIKELY-DUPLICATE for the agent to judge.
 Searches data/seen-jobs.tsv and data/applications.md, so a role seen on LinkedIn is caught on Indeed
 or a local board even with a different URL and a slightly different title.
 """
-import argparse, csv, os, re, sys
+import argparse, csv, datetime, os, re, sys, unicodedata
 
 SEEN, APPS = os.path.join('data', 'seen-jobs.tsv'), os.path.join('data', 'applications.md')
 LEGAL = r'\b(llc|l\.l\.c|ltd|limited|inc|co|company|corp|corporation|plc|est|establishment|wll|w\.l\.l|fze|fzco|fzllc|sa|gmbh|bv|pvt|private|group|holding|holdings|the)\b'
@@ -26,27 +29,41 @@ CLOSED = [r'no longer accepting applications', r'this job (?:has )?expired', r'j
           r'the (?:closing|application) date has passed', r'job not found', r'this job is no longer open']
 
 
+def fold(s):
+    """Lower-case and unify spelling variants without losing any script."""
+    s = unicodedata.normalize('NFD', unicodedata.normalize('NFKC', s or '').casefold())
+    # drop Latin/Greek/Cyrillic accents, Arabic vowel marks and tatweel, zero-width joiners
+    s = re.sub(r'[\u0300-\u036f\u064b-\u065f\u0670\u0640\u200b-\u200f]', '', s)
+    return unicodedata.normalize('NFC', s)
+
+
+def words(s):
+    """Keep letters, combining marks (vowel signs in Bangla, Hindi, Thai...), digits and &."""
+    return ''.join(c if c == '&' or unicodedata.category(c)[0] in 'LMN' else ' ' for c in s).split()
+
+
 def norm_company(s):
-    s = re.sub(r'[^\w\s&]', ' ', (s or '').lower())
+    s = ' '.join(words(fold(s).replace('.', '')))
     return re.sub(r'\s+', ' ', re.sub(LEGAL, ' ', s)).strip()
 
 
 def norm_title(s, cities=()):
-    s = (s or '').lower()
-    s = re.sub(r'\(.*?\)|\[.*?\]', ' ', s)
+    s = fold(s)
+    s = re.sub(r'\(.*?\)|\[.*?\]|【.*?】', ' ', s)
     for c in cities:
         if c:
-            s = re.sub(r'\b' + re.escape(c.lower()) + r'\b', ' ', s)
+            s = re.sub(r'(?<!\w)' + re.escape(fold(c)) + r'(?!\w)', ' ', s)
     s = re.sub(NOISE, ' ', s)
-    toks = [ABBR.get(t, t) for t in re.findall(r'[a-z&]+', s)]
+    s = s.replace('fp&a', 'fpa')
+    toks = [ABBR.get(t, t) for t in words(s) if not t.isdigit()]
     return set(' '.join(toks).split()) - {'and', 'of', 'for', 'the', 'a', 'in', 'at', 'to', 'with'}
 
 
 def norm_loc(s):
-    s = (s or '').lower()
+    s = fold(s)
     if 'remote' in s:
         return 'remote'
-    return re.split(r'[,|/-]', s)[0].strip()
+    return re.split(r'[,|/\u060c\u3001-]', s)[0].strip()
 
 
 def same_title(a, b):
@@ -98,8 +115,10 @@ def check(a):
     print('NEW'); return 0
 
 
-def closed():
+def closed(deadline=''):
     text = re.sub(r'\s+', ' ', sys.stdin.read().lower())
+    if deadline and datetime.date.fromisoformat(deadline) < datetime.date.today():
+        print('CLOSED deadline passed ' + deadline); return 1
     for p in CLOSED:
         m = re.search(p, text)
         if m:
@@ -113,6 +132,6 @@ if __name__ == '__main__':
     c = sub.add_parser('check')
     c.add_argument('--company', required=True); c.add_argument('--title', required=True)
     c.add_argument('--location', default=''); c.add_argument('--portal', default=''); c.add_argument('--id', default='')
-    sub.add_parser('closed')
+    sub.add_parser('closed').add_argument('--deadline', default='')
     a = ap.parse_args()
-    sys.exit(check(a) if a.cmd == 'check' else closed())
+    sys.exit(check(a) if a.cmd == 'check' else closed(a.deadline))
